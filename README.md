@@ -1,4 +1,4 @@
-﻿# AI 工程师成长系统
+# AI 工程师成长系统
 
 这是一个面向 AI 开发工程师转型的长期学习仓库。
 
@@ -20,4 +20,4 @@
 
 ## 自举
 
-从仓库根目录运行 `powershell -ExecutionPolicy Bypass -File scripts/bootstrap-learning-repo.ps1`，脚本会确保目录结构和三份 README 只在缺失时生成；想要强制覆盖现有文档请加 `-Force`。执行完成后会打印已确保的目录列表与说明。
+从仓库根目录运行 `powershell -ExecutionPolicy Bypass -File scripts/bootstrap-learning-repo.ps1`，脚本会确保目录结构，并在缺失时生成 `README.md`、`docs/README.md` 和 `.gitignore`；想要强制覆盖这些文件请加 `-Force`。执行完成后会打印已确保的目录列表与说明。
