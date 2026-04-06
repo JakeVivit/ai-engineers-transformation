@@ -33,6 +33,11 @@ foreach ($dir in $dirs) {
   New-Item -ItemType Directory -Force -Path $target | Out-Null
 }
 
+function Decode-Template($Base64) {
+  $bytes = [System.Convert]::FromBase64String($Base64)
+  [System.Text.Encoding]::UTF8.GetString($bytes)
+}
+
 function Ensure-FileContent($Path, $Content, $Label) {
   $exists = Test-Path $Path
   if ($exists -and -not $Force) {
@@ -47,18 +52,15 @@ function Ensure-FileContent($Path, $Content, $Label) {
     Write-Host "Creating $Label at $Path." -ForegroundColor Green
   }
 
-  Set-Content -Path $Path -Value $Content -Encoding UTF8
+  $utf8NoBom = New-Object System.Text.UTF8Encoding $false
+  [System.IO.File]::WriteAllText($Path, $Content, $utf8NoBom)
 }
 
-$readme = @'
-# AI Engineer Growth System
+$readmeBase64 = "77u/IyBBSSDlt6XnqIvluIjmiJDplb/ns7vnu58NCg0K6L+Z5piv5LiA5Liq6Z2i5ZCRIEFJIOW8gOWPkeW3peeoi+W4iOi9rOWei+eahOmVv+acn+WtpuS5oOS7k+W6k+OAgg0KDQojIyDlvZPliY3nm67moIcNCg0KLSDlnKggNS02IOS4quaciOWGheWujOaIkOWQkemAmueUqOWeiyBBSSDlvIDlj5Hlt6XnqIvluIjnmoTovazlnosNCi0g6IGa54Sm5LqS6IGU572R5Lia5Yqh5Lit55qE6L+Q6JCl5LiO5aKe6ZW/5Zy65pmvDQotIOS4u+aJk+aZuuiDveW3peS9nOa1geS4juWGs+etlui+heWKqeezu+e7nw0KLSDlnKjkvY7pooTnrpfmnaHku7bkuIvlu7rnq4vlj6/kuqTku5jjgIHlj6/pnaLor5XjgIHlj6/lhazlvIDlsZXnpLrnmoQgQUkg5bel56iL6IO95YqbDQoNCiMjIOS7k+W6k+aooeWdlwoKLSBgZG9jcy9g77ya6K6+6K6h5paH5qGj44CB6K6h5YiS5paH5qGjCi0gYG1lbW9yeS9g77ya6ZW/5pyf6K6w5b+G44CB5a2m5Lmg56yU6K6w44CB6Zi25q615oC757uTCi0gYHNraWxscy9g77ya5pys5Zyw6IO95Yqb5oqA6IO95YyFCi0gYGN1cnJpY3VsdW0vYO+8mumYtuautei3r+e6v+S4juWRqOiuoeWIkgotIGBzZXR1cC9g77ya5bel5YW344CB546v5aKD44CB5oqA6IO95a6J6KOF6K+05piOCi0gYHNwcmludHMvYO+8muavj+WRqOWGsuWIuuS4jumYtuauteaJp+ihjOiusOW9lQoKIyMg6Ieq5Li+Cgrku47ku5PlupPmoLnnm67lvZXov5DooYwgYHBvd2Vyc2hlbGwgLUV4ZWN1dGlvblBvbGljeSBCeXBhc3MgLUZpbGUgc2NyaXB0cy9ib290c3RyYXAtbGVhcm5pbmctcmVwby5wczFg77yM6ISa5pys5Lya56Gu5L+d55uu5b2V57uT5p6E5ZKM5LiJ5Lu9IFJFQURNRSDlj6rlnKjnvLrlpLHml7bnlJ/miJDvvJvmg7PopoHlvLrliLbopobnm5bnjrDmnInmlofmoaPor7fliqAgYC1Gb3JjZWDjgILmiafooYzlrozmiJDlkI7kvJrmiZPljbDlt7Lnoa7kv53nmoTnm67lvZXliJfooajkuI7or7TmmI7jgIIK"
+$docsBase64 = "77u/IyDmlofmoaPmgLvop4gNCg0KIyMgc3VwZXJwb3dlcnMNCg0KLSBgc3BlY3MvYO+8muiuvuiuoeeov+S4jumcgOaxguWumuS5iQ0KLSBgcGxhbnMvYO+8muWunuaWveiuoeWIkuS4juaJp+ihjOaLhuinow0KDQojIyDkvb/nlKjmlrnlvI8KCjEuIOWFiOmYheivu+iuvuiuoeaWh+ahowoyLiDlho3pmIXor7vlrp7mlr3orqHliJIKMy4g5a2m5Lmg6L+H56iL5Lit5oqK6Zi25q6157uT5p6c5ZCM5q2l5pu05paw5YiwIGBtZW1vcnkvYAo0LiDmr4/lkajlhrLliLrnu5Pmnpzmsonmt4DliLAgYHNwcmludHMvYAoKIyMg6Ieq5Li+Cgrku47pobnnm67moLnnm67lvZXov5DooYwgYHBvd2Vyc2hlbGwgLUV4ZWN1dGlvblBvbGljeSBCeXBhc3MgLUZpbGUgc2NyaXB0cy9ib290c3RyYXAtbGVhcm5pbmctcmVwby5wczFgIOWPr+S7peW/q+mAn+aQrei1t+acgOWwj+e7k+aehO+8m+WmguaenOW3suaciSBSRUFETUUvLmdpdGlnbm9yZSDnrYnor7fliqAgYC1Gb3JjZWAg5Lul6KaG55uW5b2T5YmN54mI5pys44CC6ISa5pys5Zyo5o6n5Yi25Y+w6L6T5Ye65bey56Gu5L+d55qE55uu5b2V5YiX6KGo5Lul5L6/56Gu6K6k44CCCg=="
 
-This folder structure supports the learning system described in `docs/superpowers`.
-
-## Bootstrap
-
-Run `powershell -ExecutionPolicy Bypass -File scripts/bootstrap-learning-repo.ps1` from the repo root to create the directories and base files. Add `-Force` to rewrite README/.gitignore/docs/README when you need to refresh them.
-'@
+$readme = Decode-Template $readmeBase64
+$docsReadme = Decode-Template $docsBase64
 
 $gitignore = @"
 .worktrees/
@@ -76,25 +78,6 @@ Thumbs.db
 .DS_Store
 *.log
 "@
-
-$docsReadme = @'
-# Docs Overview
-
-## superpowers
-
-- `specs/`: design briefs
-- `plans/`: execution plans
-
-## Usage
-
-1. Read the upstream specs first.
-2. Follow the associated plans.
-3. Keep `memory/` and `sprints/` updated with the outputs.
-
-## Bootstrap
-
-Run `powershell -ExecutionPolicy Bypass -File scripts/bootstrap-learning-repo.ps1` to rehydrate this structure. Add `-Force` when you want to override the existing README files.
-'@
 
 Ensure-FileContent -Path (Join-Path $root "README.md") -Content $readme -Label "root README.md"
 Ensure-FileContent -Path (Join-Path $root ".gitignore") -Content $gitignore -Label ".gitignore"
