@@ -4,9 +4,9 @@
 形成更接近真实岗位要求的系统设计与实现能力。
 
 ## 核心模块
-- AI-App-and-Agent
-- Data-and-Evaluation
-- AI-System-Optimization
+- AI 应用与智能体（AI-App-and-Agent）
+- 数据与评估（Data-and-Evaluation）
+- AI 系统优化（AI-System-Optimization）
 
 ## 阶段产物
 - 一个中型 AI 系统项目
