@@ -1,4 +1,8 @@
-﻿$ErrorActionPreference = "Stop"
+param (
+  [switch]$Force
+)
+
+$ErrorActionPreference = "Stop"
 
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Definition
 $root = Resolve-Path (Join-Path $scriptDir "..")
@@ -29,29 +33,35 @@ foreach ($dir in $dirs) {
   New-Item -ItemType Directory -Force -Path $target | Out-Null
 }
 
+function Ensure-FileContent($Path, $Content, $Label) {
+  $exists = Test-Path $Path
+  if ($exists -and -not $Force) {
+    Write-Host "Skipping existing $Label at $Path (use -Force to overwrite)." -ForegroundColor Yellow
+    return
+  }
+
+  if ($exists) {
+    Write-Host "Overwriting $Label at $Path." -ForegroundColor Cyan
+  }
+  else {
+    Write-Host "Creating $Label at $Path." -ForegroundColor Green
+  }
+
+  Set-Content -Path $Path -Value $Content -Encoding UTF8
+}
+
 $readme = @'
-# AI 工程师成长系统
+# AI Engineer Growth System
 
-这是一个面向 AI 开发工程师转型的长期学习仓库。
+This folder structure supports the learning system described in `docs/superpowers`.
 
-## 当前目标
+## Bootstrap
 
-- 在 5-6 个月内完成向通用型 AI 开发工程师的转型
-- 聚焦互联网业务中的运营与增长场景
-- 主打智能工作流与决策辅助系统
-- 在低预算条件下建立可交付、可面试、可公开展示的 AI 工程能力
-
-## 仓库模块
-
-- `docs/`：设计文档、计划文档
-- `memory/`：长期记忆、学习笔记、阶段总结
-- `skills/`：本地能力技能包
-- `curriculum/`：阶段路线与周计划
-- `setup/`：工具、环境、技能安装说明
-- `sprints/`：每周冲刺与阶段执行记录
+Run `powershell -ExecutionPolicy Bypass -File scripts/bootstrap-learning-repo.ps1` from the repo root to create the directories and base files. Add `-Force` to rewrite README/.gitignore/docs/README when you need to refresh them.
 '@
 
 $gitignore = @"
+.worktrees/
 .venv/
 __pycache__/
 .pytest_cache/
@@ -68,21 +78,27 @@ Thumbs.db
 "@
 
 $docsReadme = @'
-# 文档总览
+# Docs Overview
 
 ## superpowers
 
-- `specs/`：设计稿与需求定义
-- `plans/`：实施计划与执行拆解
+- `specs/`: design briefs
+- `plans/`: execution plans
 
-## 使用方式
+## Usage
 
-1. 先阅读设计文档
-2. 再阅读实施计划
-3. 学习过程中把阶段结果同步更新到 `memory/`
-4. 每周冲刺结果沉淀到 `sprints/`
+1. Read the upstream specs first.
+2. Follow the associated plans.
+3. Keep `memory/` and `sprints/` updated with the outputs.
+
+## Bootstrap
+
+Run `powershell -ExecutionPolicy Bypass -File scripts/bootstrap-learning-repo.ps1` to rehydrate this structure. Add `-Force` when you want to override the existing README files.
 '@
 
-Set-Content -Path (Join-Path $root "README.md") -Value $readme -Encoding UTF8
-Set-Content -Path (Join-Path $root ".gitignore") -Value $gitignore -Encoding UTF8
-Set-Content -Path (Join-Path $root "docs\README.md") -Value $docsReadme -Encoding UTF8
+Ensure-FileContent -Path (Join-Path $root "README.md") -Content $readme -Label "root README.md"
+Ensure-FileContent -Path (Join-Path $root ".gitignore") -Content $gitignore -Label ".gitignore"
+Ensure-FileContent -Path (Join-Path $root "docs\README.md") -Content $docsReadme -Label "docs/README.md"
+
+Write-Host "Ensured directories: $($dirs -join ', ')." -ForegroundColor Green
+Write-Host "Bootstrap complete. Run 'powershell -ExecutionPolicy Bypass -File scripts/bootstrap-learning-repo.ps1' (add -Force to overwrite existing files) from the repo root to rerun."

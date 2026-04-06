@@ -17,3 +17,7 @@
 - `curriculum/`：阶段路线与周计划
 - `setup/`：工具、环境、技能安装说明
 - `sprints/`：每周冲刺与阶段执行记录
+
+## 自举
+
+从仓库根目录运行 `powershell -ExecutionPolicy Bypass -File scripts/bootstrap-learning-repo.ps1`，脚本会确保目录结构和三份 README 只在缺失时生成；想要强制覆盖现有文档请加 `-Force`。执行完成后会打印已确保的目录列表与说明。
